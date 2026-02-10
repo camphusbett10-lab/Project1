@@ -1,0 +1,464 @@
+/* ---------- GLOBAL DATA ---------- */
+const KCSE_SUBJECTS = [
+  "Mathematics","English","Kiswahili","Biology","Chemistry","Physics",
+  "Geography","History","CRE","IRE","HRE","Agriculture","Business Studies",
+  "Computer Studies","Home Science","Art & Design","Music",
+  "French","German","Arabic",
+  "Aviation Technology","Electricity","Building Construction"
+];
+const SCHOOL_NAME = "Cheptenye Boys High School";
+
+
+/* ---------- HELPERS ---------- */
+const qs = id => document.getElementById(id);
+
+function showScreen(id){
+  document.querySelectorAll(".screen")
+    .forEach(s => s.classList.remove("active"));
+  qs(id).classList.add("active");
+}
+
+function toast(msg){
+  const t = qs("toast");
+  t.innerText = msg;
+  t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 3000);
+}
+
+/* ---------- LOADING ---------- */
+window.addEventListener("load", ()=>{
+  const loadingScreen = qs("loadingScreen");
+  setTimeout(() => {
+    // fade out
+    loadingScreen.classList.add("fade-out");
+    setTimeout(() => {
+      const savedUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+      if(!localStorage.getItem("schoolSubjects")){
+        showScreen("subjectScreen");
+        loadSubjects();
+      } else if(savedUser){
+        if(savedUser.role === "teacher") teacherDashboard(savedUser);
+        else if(savedUser.role === "hos") hosDashboard(savedUser);
+        else if(savedUser.role === "hod") hodDashboard(savedUser);
+      } else showScreen("authScreen");
+    }, 1000); // wait for fade-out
+  }, 2000);
+});
+
+/* ---------- SUBJECT SELECTION ---------- */
+function loadSubjects(){
+  const grid = qs("subjectsGrid"); // fixed variable name
+  KCSE_SUBJECTS.forEach(sub => { // make sure your array is named KCSE_SUBJECTS
+    const card = document.createElement("div");
+    card.className = "subject-card"; // fixed typo
+    card.innerHTML = `<strong>${sub}</strong>`; // corrected syntax
+
+    card.onclick = () => {
+      card.classList.toggle("selected");
+
+      if(selectedSubjects.includes(sub)){
+        selectedSubjects = selectedSubjects.filter(s => s !== sub);
+      } else {
+        selectedSubjects.push(sub);
+      }
+
+      // Enable/disable Continue button based on selection
+      qs("continueBtn").disabled = selectedSubjects.length === 0;
+    };
+
+    grid.appendChild(card);
+  });
+}
+
+qs("continueBtn").onclick = () => {
+  localStorage.setItem("schoolSubjects", JSON.stringify(selectedSubjects));
+  showScreen("authScreen");
+};
+
+/* ---------- AUTH ---------- */
+function togglePassword(){
+  const p = qs("password");
+  p.type = p.type === "password" ? "text" : "password";
+}
+
+qs("role").onchange = () => {
+  const role = qs("role").value;
+  const extra = qs("roleExtra");
+  extra.innerHTML = "";
+  if(role === "teacher" || role === "hos"){
+    const select = document.createElement("select");
+    JSON.parse(localStorage.getItem("schoolSubjects"))
+      .forEach(s => select.innerHTML += `<option>${s}</option>`);
+    extra.appendChild(select);
+    select.id = "subjectPick";
+  }
+  if(role === "hod"){
+    extra.innerHTML = `
+      <select id="deptPick">
+        <option>Mathematics</option>
+        <option>Sciences</option>
+        <option>Languages</option>
+        <option>Humanities</option>
+        <option>Technicals</option>
+      </select>`;
+  }
+};
+
+function switchMode(){
+  isLoginMode = !isLoginMode;
+  qs("authTitle").innerText = isLoginMode ? "Login" : "Create Account";
+}
+
+function handleAuth() {
+  const name = qs("fullName").value;
+  const user = qs("username").value;
+  const pass = qs("password").value;
+  const role = qs("role").value;
+
+  if (!user || !pass || !role || (!isLoginMode && !name)){
+    toast("Please fill all required fields");
+    return;
+  }
+
+  const account = {
+    name,
+    user,
+    pass,
+    role,
+    subject: qs("subjectPick")?.value,
+    department: qs("deptPick")?.value
+  };
+
+  localStorage.setItem("currentUser", JSON.stringify(account));
+  toast("Account ready. Loading dashboard...");
+
+  if (role === "teacher") teacherDashboard(account);
+  else if (role === "hos") hosDashboard(account);
+  else if (role === "hod") hodDashboard(account);
+}
+
+/* ---------- TEACHER DASHBOARD ---------- */
+function logout(){ localStorage.removeItem("currentUser"); showScreen("authScreen"); }
+
+function teacherDashboard(user){
+  const dash = qs("dashboard");
+  const records = JSON.parse(localStorage.getItem("records") || "[]");
+  let teacherRecords = records.filter(r => r.teacher === user.name);
+  dash.innerHTML = `
+    <div class="dashboard-card">
+      <div class="dashboard-header">
+        <h2>Welcome, ${user.name}</h2>
+        <p>${user.subject}</p>
+      </div>
+      <div class="dashboard-buttons">
+        <button onclick="openRecord()">Record Work</button>
+        <button onclick="openSettings()">Settings</button>
+        <button onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div id="recordContainer"></div>
+    <div class="dashboard-card">
+      <h3>HOS / HOD Remarks</h3>
+      ${teacherRecords.length === 0 ? "<p>No records yet</p>" :
+      `<ul>
+        ${teacherRecords.map(r => `<li>${r.date} - HOS: ${r.hosRemarks||"None"} | HOD: ${r.hodRemarks||"None"}</li>`).join("")}
+      </ul>`}
+    </div>
+  `;
+  showScreen("dashboard");
+}
+
+/* ---------- RECORD OF WORK ---------- */
+function openRecord(){
+  const recordContainer = qs("recordContainer");
+  recordContainer.innerHTML = `
+    <div class="dashboard-card record-form">
+      <h3>Weekly Record of Work</h3>
+      <input id="rwClass" placeholder="Class / Form">
+      <input id="rwTopic" placeholder="Topic">
+      <input id="rwSubtopic" placeholder="Sub-topic">
+      <textarea id="rwObjectives" placeholder="Lesson Objectives"></textarea>
+      <textarea id="rwResources" placeholder="Resources"></textarea>
+      <textarea id="rwProgress" placeholder="Lesson Progress"></textarea>
+      <textarea id="rwChallenges" placeholder="Challenges Faced"></textarea>
+      <textarea id="rwRemarks" placeholder="Remarks"></textarea>
+      <div class="dashboard-buttons">
+        <button class="save-btn" onclick="saveRecord()">Save & Submit</button>
+        <button class="print-btn" onclick="printRecord()">Print</button>
+        <button class="back-btn" onclick="closeRecord()">Back</button>
+      </div>
+    </div>`;
+}
+
+function saveRecord(){
+  const user = JSON.parse(localStorage.getItem("currentUser"));
+  const records = JSON.parse(localStorage.getItem("records")||"[]");
+  const newRecord = {
+    teacher:user.name,
+    subject:user.subject,
+    date:new Date().toLocaleDateString(),
+    class:qs("rwClass").value,
+    topic:qs("rwTopic").value,
+    subtopic:qs("rwSubtopic").value,
+    objectives:qs("rwObjectives").value,
+    resources:qs("rwResources").value,
+    progress:qs("rwProgress").value,
+    challenges:qs("rwChallenges").value,
+    remarks:qs("rwRemarks").value,
+    hosRemarks:"",
+    hodRemarks:""
+  };
+  records.push(newRecord);
+  localStorage.setItem("records",JSON.stringify(records));
+  toast("Record saved & submitted to HOS");
+  closeRecord();
+}
+
+function printRecord(){
+  const printContents = qs("recordContainer").innerHTML;
+  const originalContents = document.body.innerHTML;
+  document.body.innerHTML = printContents;
+  window.print();
+  document.body.innerHTML = originalContents;
+  location.reload();
+}
+
+function closeRecord(){ qs("recordContainer").innerHTML=""; }
+
+function openSettings(){
+  const user = JSON.parse(localStorage.getItem("currentUser"));
+  const dash = qs("dashboard");
+  dash.innerHTML = `
+    <div class="settings-card dashboard-card">
+      <h3>Settings</h3>
+      <input id="setName" placeholder="Full Name" value="${user.name}">
+      <input id="setPassword" type="password" placeholder="Password" value="${user.pass}">
+      ${user.role==="teacher"||user.role==="hos"?`<select id="setSubject"></select>`:""}
+      <div class="dashboard-buttons">
+        <button class="save-btn" onclick="saveSettings()">Save</button>
+        <button class="back-btn" onclick="teacherDashboard(JSON.parse(localStorage.getItem('currentUser')))">Back</button>
+      </div>
+    </div>`;
+  if(user.role==="teacher"||user.role==="hos"){
+    const sel=qs("setSubject");
+    JSON.parse(localStorage.getItem("schoolSubjects")).forEach(s=>{
+      const opt=document.createElement("option");
+      opt.value=s; opt.text=s;
+      if(s===user.subject) opt.selected=true;
+      sel.add(opt);
+    });
+  }
+}
+
+function saveSettings(){
+  const user = JSON.parse(localStorage.getItem("currentUser"));
+  user.name = qs("setName").value;
+  user.pass = qs("setPassword").value;
+  if(qs("setSubject")) user.subject=qs("setSubject").value;
+  localStorage.setItem("currentUser",JSON.stringify(user));
+  toast("Settings saved");
+  teacherDashboard(user);
+}
+
+/* ---------------- HOS / HOD LOGIC ---------------- */
+/* HOS Dashboard, view teacher submissions, send to HOD, see HOD remarks */
+function hosDashboard(user){
+  const dash=qs("hosDashboard");
+  dash.innerHTML=`
+    <div class="dashboard-card">
+      <div class="dashboard-header">
+        <h2>Welcome, HOS ${user.name}</h2>
+        <p>Subject: ${user.subject}</p>
+      </div>
+      <div class="hos-buttons">
+        <button onclick="viewSubmissionsHOS()">View Submissions</button>
+        <button onclick="openSettingsHOS()">Settings</button>
+        <button onclick="logoutHOS()">Logout</button>
+      </div>
+    </div>
+    <div id="hosContainer"></div>`;
+  showScreen("hosDashboard");
+}
+
+function logoutHOS(){ localStorage.removeItem("currentUser"); showScreen("authScreen"); }
+
+function viewSubmissionsHOS(){
+  const user = JSON.parse(localStorage.getItem("currentUser"));
+  const records = JSON.parse(localStorage.getItem("records")||"[]");
+  const container = qs("hosContainer");
+
+  // Filter by HOS subject
+  let filtered = [];
+  if(user.subject==="Languages") filtered = records.filter(r=>r.subject==="English"||r.subject==="Kiswahili");
+  else filtered = records.filter(r=>r.subject===user.subject);
+
+  if(filtered.length===0){ container.innerHTML="<p>No submissions yet</p>"; return;}
+
+  let tableHTML=`<div class="table-card"><table>
+    <tr>
+      <th>Teacher</th><th>Class</th><th>Topic</th><th>Sub-topic</th><th>Progress</th><th>Remarks</th>
+    </tr>`;
+  filtered.forEach((r,idx)=>{
+    tableHTML+=`<tr>
+      <td>${r.teacher}</td>
+      <td>${r.class}</td>
+      <td>${r.topic}</td>
+      <td>${r.subtopic}</td>
+      <td>${r.progress}</td>
+      <td><input class="remarks-input" id="hosRemark-${idx}" placeholder="Write remark" value="${r.hosRemarks||""}"></td>
+    </tr>`;
+  });
+  tableHTML+=`</table>
+    <button onclick="sendToHOD()">Send to HOD</button>
+    <button onclick="printHOS()">Print Table</button>
+  </div>`;
+  container.innerHTML=tableHTML;
+}
+
+function sendToHOD(){
+  const user = JSON.parse(localStorage.getItem("currentUser"));
+  let records = JSON.parse(localStorage.getItem("records")||"[]");
+  // Filter HOS records
+  let filtered = user.subject==="Languages"? records.filter(r=>r.subject==="English"||r.subject==="Kiswahili") : records.filter(r=>r.subject===user.subject);
+  // Update HOS remarks
+  filtered.forEach((r,idx)=>{
+    r.hosRemarks=qs(`hosRemark-${idx}`).value;
+    r.sentToHOD=true;
+    r.latestHodRemark=r.hodRemarks||"";
+  });
+  localStorage.setItem("records",JSON.stringify(records));
+  toast("Filtered submissions sent to HOD with remarks");
+}
+
+function printHOS(){ const content = qs("hosContainer").innerHTML; const original = document.body.innerHTML; document.body.innerHTML=content; window.print(); document.body.innerHTML=original; location.reload(); }
+
+function openSettingsHOS(){
+  const user = JSON.parse(localStorage.getItem("currentUser"));
+  const dash=qs("hosDashboard");
+  dash.innerHTML=`<div class="settings-card dashboard-card">
+    <h3>HOS Settings</h3>
+    <input id="setNameHOS" placeholder="Full Name" value="${user.name}">
+    <select id="setSubjectHOS">${JSON.parse(localStorage.getItem("schoolSubjects")).map(s=>`<option ${s===user.subject?"selected":""}>${s}</option>`).join("")}</select>
+    <div class="dashboard-buttons">
+      <button class="save-btn" onclick="saveSettingsHOS()">Save</button>
+      <button class="back-btn" onclick="hosDashboard(JSON.parse(localStorage.getItem('currentUser')))">Back</button>
+    </div>
+  </div>`;}
+function saveSettingsHOS(){ const user=JSON.parse(localStorage.getItem("currentUser")); user.name=qs("setNameHOS").value; user.subject=qs("setSubjectHOS").value; localStorage.setItem("currentUser",JSON.stringify(user)); toast("Settings saved"); hosDashboard(user); }
+
+/* ---------------- HOD DASHBOARD ---------------- */
+function hodDashboard(user){
+  const dash=qs("hodDashboard");
+  dash.innerHTML=`
+    <div class="dashboard-card">
+      <div class="dashboard-header">
+        <h2>Welcome, HOD ${user.name}</h2>
+        <p>Department: ${user.department}</p>
+      </div>
+      <div class="hod-buttons">
+        <button onclick="viewSubmissionsHOD()">View Submissions</button>
+        <button onclick="openSettingsHOD()">Settings</button>
+        <button onclick="logoutHOD()">Logout</button>
+      </div>
+    </div>
+    <div id="hodContainer"></div>`;
+  showScreen("hodDashboard");
+}
+function logoutHOD(){ localStorage.removeItem("currentUser"); showScreen("authScreen"); }
+
+function viewSubmissionsHOD(){
+  const user=JSON.parse(localStorage.getItem("currentUser"));
+  let records=JSON.parse(localStorage.getItem("records")||"[]");
+  const container=qs("hodContainer");
+  // Filter by HOD department
+  let filtered=[];
+  if(user.department==="Languages") filtered=records.filter(r=>r.sentToHOD && (r.subject==="English"||r.subject==="Kiswahili"));
+  else if(user.department==="Sciences") filtered=records.filter(r=>r.sentToHOD && ["Biology","Chemistry","Physics"].includes(r.subject));
+  else if(user.department==="Mathematics") filtered=records.filter(r=>r.sentToHOD && r.subject==="Mathematics");
+  else if(user.department==="Humanities") filtered=records.filter(r=>r.sentToHOD && ["Geography","History","CRE","IRE","HRE"].includes(r.subject));
+  else if(user.department==="Technicals") filtered=records.filter(r=>r.sentToHOD && ["French","German","Arabic","Aviation Technology","Electricity","Building Construction"].includes(r.subject));
+
+  if(filtered.length===0){ container.innerHTML="<p>No submissions yet</p>"; return;}
+
+  let tableHTML=`<div class="table-card"><table>
+    <tr><th>Teacher</th><th>Subject</th><th>Class</th><th>Topic</th><th>Sub-topic</th><th>Progress</th><th>HOS Remarks</th><th>HOD Remarks</th></tr>`;
+  filtered.forEach((r,idx)=>{
+    tableHTML+=`<tr>
+      <td>${r.teacher}</td>
+      <td>${r.subject}</td>
+      <td>${r.class}</td>
+      <td>${r.topic}</td>
+      <td>${r.subtopic}</td>
+      <td>${r.progress}</td>
+      <td>${r.hosRemarks}</td>
+      <td><input class="remarks-input" id="hodRemark-${idx}" placeholder="Write remark" value="${r.hodRemarks||""}"></td>
+    </tr>`;
+  });
+  tableHTML+=`</table>
+    <button onclick="sendRemarkHOD()">Send Remarks to HOS</button>
+    <button onclick="printHOD()">Print Table</button>
+  </div>`;
+  container.innerHTML=tableHTML;
+}
+
+function sendRemarkHOD(){
+  let records=JSON.parse(localStorage.getItem("records")||"[]");
+  records.forEach((r,idx)=>{
+    const remarkEl = qs(`hodRemark-${idx}`);
+    if(remarkEl) r.hodRemarks=remarkEl.value;
+  });
+  localStorage.setItem("records",JSON.stringify(records));
+  toast("HOD remarks sent to HOS");
+}
+
+function printHOD(){ const content=qs("hodContainer").innerHTML; const original=document.body.innerHTML; document.body.innerHTML=content; window.print(); document.body.innerHTML=original; location.reload(); }
+
+function openSettingsHOD(){
+  const user=JSON.parse(localStorage.getItem("currentUser"));
+  const dash=qs("hodDashboard");
+  dash.innerHTML=`<div class="settings-card dashboard-card">
+    <h3>HOD Settings</h3>
+    <input id="setNameHOD" placeholder="Full Name" value="${user.name}">
+    <select id="setDeptHOD">
+      <option ${user.department==="Mathematics"?"selected":""}>Mathematics</option>
+      <option ${user.department==="Sciences"?"selected":""}>Sciences</option>
+      <option ${user.department==="Languages"?"selected":""}>Languages</option>
+      <option ${user.department==="Humanities"?"selected":""}>Humanities</option>
+      <option ${user.department==="Technicals"?"selected":""}>Technicals</option>
+    </select>
+    <div class="dashboard-buttons">
+      <button class="save-btn" onclick="saveSettingsHOD()">Save</button>
+      <button class="back-btn" onclick="hodDashboard(JSON.parse(localStorage.getItem('currentUser')))">Back</button>
+    </div>
+  </div>`;
+}
+function saveSettingsHOD(){ const user=JSON.parse(localStorage.getItem("currentUser")); user.name=qs("setNameHOD").value; user.department=qs("setDeptHOD").value; localStorage.setItem("currentUser",JSON.stringify(user)); toast("Settings saved"); hodDashboard(user); }
+
+window.addEventListener("load", () => {
+  const loadingScreen = qs("loadingScreen");
+
+  // Simulate loading time (adjust if needed)
+  setTimeout(() => {
+    loadingScreen.classList.add("fade-out");
+
+    // Remove it completely after fade
+    setTimeout(() => {
+      loadingScreen.style.display = "none";
+
+      // Decide where to go next
+      const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+
+      if (!localStorage.getItem("schoolSubjects")) {
+        showScreen("subjectScreen");
+        loadSubjects();
+      } else if (user) {
+        if (user.role === "teacher") teacherDashboard(user);
+        else if (user.role === "hos") hosDashboard(user);
+        else if (user.role === "hod") hodDashboard(user);
+      } else {
+        showScreen("authScreen");
+      }
+
+    }, 1000); // matches fade-out duration
+  }, 2000); // loading duration
+});

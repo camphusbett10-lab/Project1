@@ -1,0 +1,259 @@
+*{
+  box-sizing: border-box;
+}
+
+html, body{
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+  overflow:hidden; /* prevents unwanted scrolling */
+}
+
+
+/* ---------- BODY ---------- */
+body{
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin:0; padding:0;
+  background: linear-gradient(135deg,#f0f4f8,#c3cfe2);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ---------- SCREEN ---------- */
+.screen{
+  display:none;
+  min-height:100vh;       /* full screen height */
+  width:100%;
+  padding:20px;
+  animation: fadeIn 0.6s ease forwards;
+}
+
+.screen.active{
+  display:flex;
+  flex-direction:column;
+}
+
+
+/* ---------- FADE-IN ANIMATION ---------- */
+@keyframes fadeIn{
+  0%{opacity:0; transform:translateY(20px);}
+  100%{opacity:1; transform:translateY(0);}
+}
+
+/* ---------- TOAST ---------- */
+#toast{
+  position:fixed; 
+  bottom:20px; 
+  left:50%; 
+  transform:translateX(-50%); 
+  background:#2563eb; 
+  color:white; 
+  padding:14px 22px; 
+  border-radius:16px; 
+  display:none;
+  font-weight:600;
+  box-shadow:0 6px 20px rgba(0,0,0,.25);
+  z-index:1000;
+}
+
+/* ---------- HEADERS ---------- */
+h1,h2,h3{ color:#1e293b; }
+h2{ text-align:center; margin-bottom:20px; }
+p{ color:#475569; }
+
+/* ---------- INPUTS & SELECTS ---------- */
+input, select, textarea{
+  padding:14px; 
+  border-radius:14px; 
+  border:1px solid #cbd5f5; 
+  width:100%; 
+  margin-top:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,.08);
+  font-size:14px;
+  transition: all 0.3s ease;
+}
+input:focus, select:focus, textarea:focus{
+  outline:none; 
+  border-color:#2563eb; 
+  box-shadow:0 6px 18px rgba(37,99,235,.25);
+}
+textarea{ resize:vertical; }
+
+/* ---------- SWITCH MODE ---------- */
+.switchMode{
+  color:#2563eb; 
+  cursor:pointer; 
+  text-decoration:underline; 
+  margin-top:12px; 
+  display:block;
+}
+
+/* ---------- SUBJECT SELECTION ---------- */
+#subjectsGrid{
+  display:grid; 
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); 
+  gap:16px; 
+  margin-top:20px;
+}
+.subject-card{
+  background:white; 
+  padding:16px; 
+  border-radius:16px; 
+  text-align:center; 
+  box-shadow:0 6px 18px rgba(0,0,0,.1); 
+  transition: transform .3s ease, box-shadow .3s ease, background .3s ease;
+  cursor:pointer;
+  animation: cardPop 0.6s ease forwards;
+}
+.subject-card:hover{ transform:translateY(-5px) scale(1.05); box-shadow:0 12px 24px rgba(0,0,0,.25);}
+.subject-card.selected{ background:#2563eb; color:white; box-shadow:0 12px 24px rgba(0,0,0,.25);}
+@keyframes cardPop{
+  0%{opacity:0; transform:translateY(20px);}
+  100%{opacity:1; transform:translateY(0);}
+}
+
+/* ---------- BUTTONS ---------- */
+button{
+  cursor:pointer; 
+  border:none; 
+  border-radius:16px; 
+  padding:12px 18px; 
+  background:#2563eb; 
+  color:white; 
+  font-weight:600; 
+  display:flex; 
+  align-items:center; 
+  justify-content:center;
+  gap:8px;
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+  box-shadow:0 6px 18px rgba(0,0,0,.2);
+  font-size:14px;
+}
+button:hover{ transform:translateY(-3px) scale(1.03); box-shadow:0 10px 28px rgba(0,0,0,.3); background:#1d4ed8;}
+button i{ font-style:normal; }
+
+/* ---------- DASHBOARD CARD ---------- */
+.dashboard-card{
+  background:white; 
+  border-radius:24px; 
+  padding:28px; 
+  margin-bottom:22px; 
+  box-shadow:0 16px 36px rgba(0,0,0,.15);
+  transition: transform .3s ease, box-shadow .3s ease;
+  animation: cardPop 0.8s ease forwards;
+}
+.dashboard-card:hover{ transform:translateY(-6px) scale(1.02); box-shadow:0 20px 48px rgba(0,0,0,.2);}
+
+/* ---------- DASHBOARD HEADER ---------- */
+.dashboard-header{
+  display:flex; 
+  justify-content:space-between; 
+  align-items:center; 
+  border-bottom:1px solid #e2e8f0; 
+  padding-bottom:12px; 
+  margin-bottom:16px;
+}
+
+/* ---------- DASHBOARD BUTTONS ---------- */
+.dashboard-buttons, .hos-buttons, .hod-buttons{
+  display:flex; 
+  gap:14px; 
+  margin-top:18px;
+}
+.dashboard-buttons button, .hos-buttons button, .hod-buttons button{ flex:1; font-size:14px; padding:12px; }
+
+/* ---------- RECORD FORM ---------- */
+.record-form input, .record-form textarea, .record-form select{
+  margin-top:14px;
+}
+
+/* ---------- SETTINGS ---------- */
+.settings-card{ max-width:480px; margin:30px auto; }
+
+/* ---------- TABLE CARD ---------- */
+.table-card{
+  background:white; 
+  border-radius:24px; 
+  padding:24px; 
+  margin-bottom:22px; 
+  box-shadow:0 16px 36px rgba(0,0,0,.15); 
+  overflow-x:auto;
+  transition: transform .3s ease, box-shadow .3s ease;
+  animation: cardPop 0.8s ease forwards;
+}
+.table-card:hover{ transform:translateY(-4px) scale(1.01); box-shadow:0 20px 48px rgba(0,0,0,.2);}
+.table-card table{ width:100%; border-collapse:collapse; }
+.table-card th, .table-card td{ padding:12px; border:1px solid #cbd5f5; text-align:left; }
+.table-card th{ background:#2563eb; color:white; font-weight:600; }
+
+/* ---------- REMARK INPUT ---------- */
+.remarks-input{ width:100%; padding:10px; border-radius:12px; border:1px solid #cbd5f5; box-shadow:0 4px 12px rgba(0,0,0,.08);}
+
+/* ---------- BACK / SAVE / PRINT BUTTONS ---------- */
+.back-btn{ background:#64748b; }
+.save-btn{ background:#16a34a; color:white; }
+.print-btn{ background:#2563eb; color:white; }
+
+/* ---------- INDIVIDUAL SCREEN BACKGROUNDS ---------- */
+#loadingScreen{ 
+  background: linear-gradient(120deg,#89f7fe,#66a6ff); 
+  color:white; 
+  display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; 
+  height:100vh;
+  position:relative;
+  overflow:hidden;
+  animation: fadeIn 1s ease forwards;
+}
+#subjectScreen{ background: linear-gradient(135deg,#ffecd2,#fcb69f);}
+#authScreen{ background: linear-gradient(135deg,#f5f7fa,#c3cfe2);}
+#dashboard{ background: linear-gradient(135deg,#d4fc79,#96e6a1);}
+#hosDashboard{ background: linear-gradient(135deg,#a1c4fd,#c2e9fb);}
+#hodDashboard{ background: linear-gradient(135deg,#fbc2eb,#a6c1ee);}
+
+/* ---------- LOADING SCREEN ICON ---------- */
+#loadingScreen .loading-icon{
+  font-size:100px;
+  margin-bottom:20px;
+  animation: bounce 1.5s infinite;
+}
+#loadingScreen h1{ font-size:2.5em; margin:0; animation: fadeUp 1.5s ease forwards; }
+#loadingScreen p{ font-size:1.2em; margin-top:12px; animation: fadeUp 1.5s ease forwards; }
+
+/* ---------- LOADING SCREEN ANIMATIONS ---------- */
+@keyframes bounce{
+  0%,100%{ transform: translateY(0);}
+  50%{ transform: translateY(-15px);}
+}
+@keyframes fadeUp{
+  0%{opacity:0; transform:translateY(20px);}
+  100%{opacity:1; transform:translateY(0);}
+}
+
+/* ---------- FLOATING ICONS ---------- */
+.floating-icons{
+  position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;
+}
+.floating-icons span{
+  position:absolute; font-size:24px; opacity:0.2;
+  animation: floatIcons 15s linear infinite;
+}
+.floating-icons span:nth-child(1){ top:20%; left:10%; animation-delay:0s; }
+.floating-icons span:nth-child(2){ top:40%; left:80%; animation-delay:5s; }
+.floating-icons span:nth-child(3){ top:70%; left:20%; animation-delay:10s; }
+.floating-icons span:nth-child(4){ top:90%; left:60%; animation-delay:7s; }
+
+@keyframes floatIcons{
+  0%{ transform:translateY(0) rotate(0deg);}
+  50%{ transform:translateY(-30px) rotate(15deg);}
+  100%{ transform:translateY(0) rotate(-15deg);}
+}
+
+/* ---------- FADE OUT CLASS ---------- */
+.fade-out{
+  animation: fadeOut 1s ease forwards;
+}
+@keyframes fadeOut{
+  0%{ opacity:1; }
+  100%{ opacity:0; display:none;}
+}

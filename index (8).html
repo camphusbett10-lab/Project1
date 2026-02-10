@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Record App</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Loading Screen -->
+<section id="loadingScreen" class="screen active">
+  <div class="loading-container">
+    <div class="loading-icon">📚</div>
+    <h1>Welcome to School Records</h1>
+    <p>Loading...</p>
+  </div>
+  <div class="floating-icons">
+    <span>📄</span>
+    <span>📝</span>
+    <span>💾</span>
+    <span>🖨️</span>
+  </div>
+</section>
+
+
+<!-- Subject Selection Screen -->
+<section id="subjectScreen" class="screen">
+  <h2>Select Subjects Your School Offers</h2>
+  <div id="subjectsGrid"></div>
+  <button id="continueBtn" disabled>Continue</button>
+</section>
+
+<!-- Auth Screen -->
+<section id="authScreen" class="screen">
+  <h2 id="authTitle">Create Account</h2>
+  <input id="fullName" placeholder="Full Name">
+  <input id="username" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+  <input type="checkbox" onclick="togglePassword()"> Show Password
+  <select id="role">
+    <option value="">Select Role</option>
+    <option value="teacher">Teacher</option>
+    <option value="hos">HOS</option>
+    <option value="hod">HOD</option>
+  </select>
+  <div id="roleExtra"></div>
+  <button onclick="handleAuth()">Submit</button>
+  <p onclick="switchMode()" class="switchMode">Switch to Login/Create</p>
+</section>
+
+<!-- Teacher Dashboard -->
+<section id="dashboard" class="screen"></section>
+
+<!-- HOS Dashboard -->
+<section id="hosDashboard" class="screen"></section>
+
+<!-- HOD Dashboard -->
+<section id="hodDashboard" class="screen"></section>
+
+<!-- Toast Notification -->
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
